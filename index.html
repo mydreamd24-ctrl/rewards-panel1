@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Complete Rewards Panel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+:root {
+--tg-theme-bg-color:#f0f2f5;
+--tg-theme-text-color:#1c1c1e;
+--tg-theme-button-color:#007bff;
+--tg-theme-button-text-color:#ffffff;
+--secondary-bg-color:#ffffff;
+--border-color:#e1e4e8;
+--success-color:#28a745;
+--gradient-start:#6a11cb;
+--gradient-end:#2575fc;
+}
+body.dark-mode {
+--tg-theme-bg-color:#18191a;
+--tg-theme-text-color:#e4e6eb;
+--secondary-bg-color:#242526;
+--border-color:#3a3b3c;
+--gradient-start:#8e2de2;
+--gradient-end:#4a00e0;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;padding:15px;padding-bottom:80px;background-color:var(--tg-theme-bg-color);color:var(--tg-theme-text-color);transition:background-color 0.3s,color 0.3s;-webkit-font-smoothing:antialiased;}
+.view{display:none;animation:fadeIn 0.4s;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+h2{border-bottom:2px solid;border-image:linear-gradient(to right,var(--gradient-start),var(--gradient-end)) 1;padding-bottom:8px;margin-bottom:20px;}
+.card{background-color:var(--secondary-bg-color);border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:1px solid var(--border-color);}
+.header-card{background:linear-gradient(135deg,var(--gradient-start),var(--gradient-end));color:white;text-align:center;}
+.header-card h3{margin:0;font-size:1.2em;}
+.header-card .balance{font-size:2.5em;font-weight:700;margin:10px 0;}
+.stats{display:flex;justify-content:space-around;margin-top:15px;}
+.stat p{margin:0;font-size:0.9em;opacity:0.9;}
+.stat .value{font-size:1.2em;font-weight:600;}
+.button{display:inline-block;width:calc(100% - 30px);background-color:var(--tg-theme-button-color);color:var(--tg-theme-button-text-color);border:none;padding:14px 15px;border-radius:10px;cursor:pointer;font-size:16px;font-weight:600;text-align:center;text-decoration:none;transition:transform 0.2s;}
+.button:active{transform:scale(0.98);}
+.button:disabled{background-color:#a0a0a0;cursor:not-allowed;}
+.button i{margin-right:8px;}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background-color:var(--secondary-bg-color);padding-top:10px;padding-bottom:10px;box-shadow:0 -2px 10px rgba(0,0,0,0.1);border-top:1px solid var(--border-color);}
+.nav-item{cursor:pointer;text-align:center;color:#8e8e93;flex-grow:1;display:flex;flex-direction:column;align-items:center;font-size:12px;transition:color 0.2s;}
+.nav-item i{font-size:20px;margin-bottom:4px;}
+.nav-item.active{color:var(--tg-theme-button-color);font-weight:600;}
+.referral-box{text-align:center;}
+.referral-link{background-color:var(--tg-theme-bg-color);border:1px dashed var(--tg-theme-button-color);padding:15px;border-radius:8px;font-size:1.1em;word-wrap:break-word;margin:20px 0;}
+.button-group{display:flex;gap:10px;}
+.task-item{display:flex;align-items:center;justify-content:space-between;padding:15px;background-color:var(--tg-theme-bg-color);border-radius:10px;margin-bottom:10px;}
+.task-item .task-info p{margin:0;}
+.task-item .task-info small{color:var(--success-color);font-weight:600;}
+.task-item .button-claim{padding:8px 15px;font-size:14px;width:auto;background-image:linear-gradient(45deg,var(--success-color),#20c997);color:white;}
+.task-item .button-claimed{background-color: #6c757d; cursor: not-allowed; opacity: 0.7;}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,0.6);display:none;justify-content:center;align-items:center;z-index:1000;}
+.modal-content{background-color:var(--secondary-bg-color);padding:25px;border-radius:16px;width:85%;max-width:400px;position:relative;box-shadow:0 5px 20px rgba(0,0,0,0.2);}
+.modal-close{position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer;color:#8e8e93;}
+.form-group{margin-bottom:15px;}
+.form-group label{display:block;margin-bottom:5px;font-weight:500;}
+.form-group input{width:calc(100% - 22px);padding:12px 10px;border-radius:8px;border:1px solid var(--border-color);background-color:var(--tg-theme-bg-color);color:var(--tg-theme-text-color);}
+.video-ad-container {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 1001;
+    justify-content: center;
+    align-items: center;
+}
+.video-ad-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Home -->
+<div id="home-view" class="view active">
+<div class="card header-card">
+<h3>Total Balance</h3>
+<p class="balance" id="main-balance">৳0</p>
+<div class="stats">
+<div class="stat">
+<p>My Referrals</p>
+<span class="value" id="referral-count">0</span>
+</div>
+<div class="stat">
+<p>Today's Earning</p>
+<span class="value" id="today-earning">৳0</span>
+</div>
+</div>
+</div>
+<div class="card">
+<h2><i class="fa-solid fa-rocket"></i> Quick Actions</h2>
+<a href="#" class="button" onclick="showView('tasks-view', document.querySelector('[data-view=tasks-view]'))"><i class="fa-solid fa-list-check"></i> View Tasks</a>
+<br>
+<a href="#" class="button" style="background-color:#17a2b8;margin-top:10px;" onclick="showView('refer-view', document.querySelector('[data-view=refer-view]'))"><i class="fa-solid fa-user-plus"></i> Invite Friends</a>
+</div>
+</div>
+
+<!-- Tasks -->
+<div id="tasks-view" class="view">
+<h2><i class="fa-solid fa-list-check"></i> Available Tasks</h2>
+<div class="card">
+<div class="task-item">
+<div class="task-info">
+<p>Join our Telegram Channel</p>
+<small>+10 ৳</small>
+</div>
+<button class="button button-claim" id="claim-telegram-btn" onclick="claimTelegram(this)">Claim</button>
+</div>
+<div class="task-item">
+<div class="task-info">
+<p>Watch a Video</p>
+<small>+10 ৳ (first time only)</small>
+</div>
+<button class="button button-claim" id="watch-video-btn" onclick="claimVideo(this)">Claim</button>
+</div>
+</div>
+</div>
+
+<!-- Referral -->
+<div id="refer-view" class="view">
+<h2><i class="fa-solid fa-user-plus"></i> Referral Program</h2>
+<div class="card referral-box">
+<p>20 টা রেফার না হলে উইড্রো করা যাবে না</p>
+<p class="referral-link" id="referral-link">https://t.me/Frereferincome_bot?start=12345</p>
+<div class="button-group">
+<button class="button" onclick="copyReferralLink()"><i class="fa-solid fa-copy"></i> Copy</button>
+<button class="button" style="background-color: var(--success-color);" onclick="shareReferralLink()"><i class="fa-solid fa-share-nodes"></i> Share</button>
+</div>
+</div>
+<div class="card">
+<h3>My Referrals (<span id="my-ref-count">0</span>)</h3>
+<p id="referral-list">No referrals yet.</p>
+</div>
+</div>
+
+<!-- Wallet -->
+<div id="wallet-view" class="view">
+<h2><i class="fa-solid fa-wallet"></i> My Wallet</h2>
+<div class="card">
+<p>Current Balance</p>
+<h1 style="font-size:2.5em;margin:0;" id="wallet-balance">৳0</h1>
+<br>
+<button class="button" onclick="openModal()"><i class="fa-solid fa-paper-plane"></i> Withdraw Funds</button>
+</div>
+</div>
+
+<!-- Profile -->
+<div id="profile-view" class="view">
+<h2><i class="fa-solid fa-user-gear"></i> Settings</h2>
+<div class="card">
+<p><strong>Username:</strong> <span id="user-name">Loading...</span></p>
+<p><strong>User ID:</strong> <span id="user-id">...</span></p>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
+<span>Dark Mode</span>
+<input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode()">
+</div>
+</div>
+</div>
+
+<!-- Navigation -->
+<nav class="nav-bar">
+<div class="nav-item active" data-view="home-view" onclick="showView('home-view', this)"><i class="fa-solid fa-house"></i>Home</div>
+<div class="nav-item" data-view="tasks-view" onclick="showView('tasks-view', this)"><i class="fa-solid fa-list-check"></i>Tasks</div>
+<div class="nav-item" data-view="refer-view" onclick="showView('refer-view', this)"><i class="fa-solid fa-user-plus"></i>Refer</div>
+<div class="nav-item" data-view="wallet-view" onclick="showView('wallet-view', this)"><i class="fa-solid fa-wallet"></i>Wallet</div>
+<div class="nav-item" data-view="profile-view" onclick="showView('profile-view', this)"><i class="fa-solid fa-user"></i>Profile</div>
+</nav>
+
+<!-- Withdraw Modal -->
+<div class="modal-overlay" id="withdraw-modal">
+<div class="modal-content">
+<span class="modal-close" onclick="closeModal()">&times;</span>
+<h3>Withdraw Funds</h3>
+<div class="form-group">
+<label for="amount">Amount (৳)</label>
+<input type="number" id="amount" placeholder="e.g., 50">
+</div>
+<div class="form-group">
+<label for="wallet-address">Any Account Number</label>
+<input type="text" id="wallet-address" placeholder="Enter your account number">
+</div>
+<button class="button" onclick="submitWithdrawal()">Submit Request</button>
+</div>
+</div>
+
+<!-- Video Ad Container -->
+<div class="video-ad-container" id="video-ad-container">
+    <span class="modal-close" onclick="closeVideoAd()">&times;</span>
+    <iframe id="video-ad-iframe" src="" frameborder="0" allowfullscreen></iframe>
+</div>
+
+<!-- Ad Script -->
+<script type='text/javascript' src='//pl27706969.revenuecpmgate.com/2e/46/d7/2e46d77140f9d44ef0c9bbf902071e68.js'></script>
+
+<script>
+const tg = window.Telegram.WebApp;
+let userId = '12345';
+let balance = parseFloat(localStorage.getItem('balance')) || 0;
+let referralCount = parseInt(localStorage.getItem('referralCount')) || 0;
+let telegramClaimed = localStorage.getItem('telegramClaimed') === 'true';
+let adRewardClaimed = localStorage.getItem('adRewardClaimed') === 'true';
+
+const telegramChannelLink = 'https://t.me/Refer_income_bd_Paymente_Proof';
+
+function showView(viewId, navElement) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    if (navElement) navElement.classList.add('active');
+    closeVideoAd();
+}
+
+function claimTelegram(button){
+    window.open(telegramChannelLink,'_blank');
+    if(!telegramClaimed){
+        balance += 10;
+        telegramClaimed = true;
+        localStorage.setItem('telegramClaimed','true');
+        localStorage.setItem('balance',balance);
+        updateBalances();
+        button.innerText = 'Claimed';
+        button.classList.add('button-claimed');
+        button.disabled = true;
+        tg.showAlert('Congratulations! +10 ৳ for joining Telegram channel.');
+    } else {
+        tg.showAlert('আপনি ইতিমধ্যে এই টাস্কটি সম্পূর্ণ করেছেন।');
+    }
+}
+
+function claimVideo(button){
+    document.getElementById('video-ad-container').style.display='flex';
+    if(!adRewardClaimed){
+        balance +=10;
+        adRewardClaimed=true;
+        localStorage.setItem('adRewardClaimed','true');
+        localStorage.setItem('balance',balance);
+        updateBalances();
+        tg.showAlert('+10 ৳ added for watching your first ad!');
+    }
+}
+
+function closeVideoAd(){
+    document.getElementById('video-ad-container').style.display='none';
+}
+
+function copyReferralLink(){
+    navigator.clipboard.writeText(document.getElementById('referral-link').innerText)
+    .then(()=>tg.showAlert('Referral link copied!'));
+}
+
+function shareReferralLink(){
+    const link=document.getElementById('referral-link').innerText;
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=Join and earn rewards!`);
+}
+
+function openModal(){
+    document.getElementById('withdraw-modal').style.display='flex';
+}
+
+function closeModal(){
+    document.getElementById('withdraw-modal').style.display='none';
+}
+
+function submitWithdrawal(){
+    const amount=parseFloat(document.getElementById('amount').value);
+    const wallet=document.getElementById('wallet-address').value;
+    if(!amount || !wallet){
+        tg.showAlert('অনুগ্রহ করে সমস্ত ক্ষেত্র পূরণ করুন।');
+        return;
+    }
+
+    if(balance>=2000 && referralCount>=20){
+        balance-=amount;
+        localStorage.setItem('balance',balance);
+        updateBalances();
+        tg.showAlert(`৳${amount} উইড্রয় সফল হয়েছে!`);
+        closeModal();
+    } else {
+        tg.showAlert('আপনার এখনো 20 টা রেফারেল কমপ্লিট হয়নি, দয়া করে 20 টা রেফারেল কমপ্লিট করুন এবং পুনরায় উইড্রো রিকুয়েস্ট পাঠান।');
+        closeModal();
+    }
+}
+
+function toggleDarkMode(){
+    document.body.classList.toggle('dark-mode');
+}
+
+function updateBalances(){
+    document.getElementById('main-balance').innerText='৳'+balance;
+    document.getElementById('wallet-balance').innerText='৳'+balance;
+    document.getElementById('referral-count').innerText=referralCount;
+    document.getElementById('my-ref-count').innerText=referralCount;
+}
+
+// Init
+window.addEventListener('load',()=>{
+    tg.ready();
+    tg.expand();
+    const user=tg.initDataUnsafe.user;
+    if(user){
+        document.getElementById('user-name').innerText=user.first_name + (user.last_name? ' '+user.last_name:'');
+        document.getElementById('user-id').innerText=user.id;
+        userId=user.id;
+        document.getElementById('referral-link').innerText=`https://t.me/Frereferincome_bot?start=${userId}`;
+    } else {
+        document.getElementById('user-name').innerText='Guest';
+        document.getElementById('user-id').innerText='N/A';
+        document.getElementById('referral-link').innerText=`https://t.me/Frereferincome_bot?start=GUEST`;
+    }
+    updateBalances();
+});
+</script>
+</body>
+</html>
